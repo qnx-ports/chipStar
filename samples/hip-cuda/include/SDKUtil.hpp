@@ -41,6 +41,10 @@ THE SOFTWARE.
 #ifndef __APPLE__
 #include <malloc.h>
 #endif
+#ifdef __QNX__
+#include <algorithm>
+#include <process.h>
+#endif
 #include <math.h>
 #include <numeric>
 #include <stdint.h>
@@ -612,6 +616,22 @@ static std::string getPath()
     std::string str(buffer);
     /* '\' == 92 */
     int last = (int)str.find_last_of((char)92);
+#elif defined(__QNX__)
+    size_t max_sz = std::min<size_t>(pathconf("/", _PC_PATH_MAX), PATH_MAX + 1);
+    char *buffer = (char *) malloc(max_sz);
+    if (buffer == NULL)
+    {
+        return std::string("");
+    }
+    if(_cmdname(buffer) == NULL)
+    {
+        free(buffer);
+        return std::string("");
+    }
+    std::string str(buffer);
+    /* '/' == 47 */
+    int last = (int)str.find_last_of((char)47);
+    free(buffer);
 #else
     char buffer[PATH_MAX + 1];
     ssize_t len;

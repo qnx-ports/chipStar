@@ -1499,7 +1499,7 @@ void chipstar::Backend::waitForThreadExit() {
            activeThreads - 1);
 
   for (int i = 0; i < 50; i++) { // Max 5 seconds
-#ifdef __APPLE__
+#if defined(__APPLE__) || defined(__QNX__)
     sched_yield();
 #else
     pthread_yield();

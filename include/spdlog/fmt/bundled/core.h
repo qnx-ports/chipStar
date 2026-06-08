@@ -212,8 +212,14 @@ struct result_of;
 template <typename F, typename... Args>
 struct result_of<F(Args...)> {
   // A workaround for gcc 4.4 that doesn't allow F to be a reference.
+#if __cplusplus >= 202002L
+  // std::result_of was removed in c++20
+  typedef typename std::invoke_result<
+    typename std::remove_reference<F>::type, Args...>::type type;
+#else
   typedef typename std::result_of<
     typename std::remove_reference<F>::type(Args...)>::type type;
+#endif
 };
 
 // Casts nonnegative integer to unsigned.

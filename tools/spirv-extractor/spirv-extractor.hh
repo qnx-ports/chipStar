@@ -1,6 +1,6 @@
 #include <algorithm>
 #include <cstring>
-#ifdef __APPLE__
+#if defined(__APPLE__) || defined(__QNX__)
 // Minimal ELF definitions for parsing on macOS
 #include <cstdint>
 #define ELFMAG "\177ELF"

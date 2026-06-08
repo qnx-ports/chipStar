@@ -431,6 +431,7 @@ void basic_buffer<T>::append(const U *begin, const U *end) {
 }
 }  // namespace internal
 
+#if __cplusplus < 202002L
 // A UTF-8 code unit type.
 struct char8_t {
   char value;
@@ -438,6 +439,7 @@ struct char8_t {
     return value != 0;
   }
 };
+#endif
 
 // A UTF-8 string view.
 class u8string_view : public basic_string_view<char8_t> {

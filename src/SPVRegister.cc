@@ -46,6 +46,10 @@ THE SOFTWARE.
 #ifdef __APPLE__
 #include <mach-o/dyld.h>
 #endif
+#ifdef __QNX__
+#include <algorithm>
+#include <process.h>
+#endif
 
 /// Get the current executable name for descriptive SPIR-V dump filenames
 static std::string getExecutableName() {
@@ -55,6 +59,21 @@ static std::string getExecutableName() {
   if (_NSGetExecutablePath(exePath, &size) == 0) {
     return basename(exePath);
   }
+#elif defined(__QNX__)
+  size_t max_sz = std::min<size_t>(pathconf("/", _PC_PATH_MAX), PATH_MAX + 1);
+  char *exePath = (char *) malloc(max_sz);
+  if (exePath == NULL)
+  {
+    return "main";
+  }
+  if(_cmdname(exePath) == NULL)
+  {
+    free(exePath);
+    return "main";
+  }
+  std::string str = basename(exePath);
+  free(exePath);
+  return str;
 #elif defined(__linux__)
   char exePath[1024];
   ssize_t len = readlink("/proc/self/exe", exePath, sizeof(exePath) - 1);

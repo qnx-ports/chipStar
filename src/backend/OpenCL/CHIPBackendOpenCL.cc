@@ -2537,7 +2537,7 @@ void CHIPBackendOpenCL::uninitialize() {
     // Wait longer and more aggressively for threads to exit
     for (int i = 0; i < 300;
          i++) { // Max 30 seconds instead of 20 for extra safety
-#ifdef __APPLE__
+#if defined(__APPLE__) || defined(__QNX__)
       sched_yield();
 #else
       pthread_yield();

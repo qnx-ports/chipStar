@@ -37,7 +37,9 @@
 #include "CHIPBindingsInternal.hh"
 #include "logging.hh"
 #include <string>
+#ifndef __QNX__
 #include <execinfo.h>
+#endif
 #include <cxxabi.h>
 #include <dlfcn.h>
 #include <atomic>
@@ -63,6 +65,13 @@ public:
     throw CHIPError(msg, errtype);                                             \
   } while (0)
 
+#ifdef __QNX__
+#define CHIPERR_LOG_AND_ABORT(msg)                                             \
+  do {                                                                         \
+    logError("{} in {}:{}:{}\n", msg, __FILE__, __LINE__, __func__);           \
+    std::abort();                                                              \
+  } while (0)
+#else
 #define CHIPERR_LOG_AND_ABORT(msg)                                             \
   do {                                                                         \
     logError("{} in {}:{}:{}\n", msg, __FILE__, __LINE__, __func__);           \
@@ -85,6 +94,7 @@ public:
     free(strs);                                                                \
     std::abort();                                                              \
   } while (0)
+#endif
 
 // Global counter for threads that have called HIP APIs
 // This is used to prevent the main thread from exiting before all other threads have finished

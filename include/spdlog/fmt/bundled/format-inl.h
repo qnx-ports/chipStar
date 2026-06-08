@@ -206,7 +206,11 @@ FMT_FUNC size_t internal::count_code_points(u8string_view s) {
   const char8_t *data = s.data();
   int num_code_points = 0;
   for (size_t i = 0, size = s.size(); i != size; ++i) {
+#if __cplusplus >= 202002L
+    if ((data[i] & 0xc0) != 0x80)
+#else
     if ((data[i].value & 0xc0) != 0x80)
+#endif
       ++num_code_points;
   }
   return num_code_points;

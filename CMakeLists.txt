@@ -586,7 +586,7 @@ target_link_libraries(CHIP PRIVATE SPIRV-Tools)
 
 target_link_libraries(CHIP PUBLIC ${CHIP_INTERFACE_LIBS})
 
-if(HAS_EXPERIMENTAL_FILESYSTEM)
+if(HAS_EXPERIMENTAL_FILESYSTEM AND NOT CMAKE_SYSTEM_NAME STREQUAL "QNX")
   target_link_libraries(CHIP PUBLIC stdc++fs)
 endif()
 
